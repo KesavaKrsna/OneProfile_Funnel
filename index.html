@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Build one verified profile — ID, address, employment, banking, documents — and apply to any South African bank, insurer or telco in under 5 minutes. You decide what's shared." />
+<meta name="theme-color" content="#F6F2E9" />
+<meta property="og:title" content="OneProfile — Your life. One profile." />
+<meta property="og:description" content="Stop retyping your life. One verified, consumer-owned profile for banks, insurers and telcos in South Africa. POPIA-aligned by design." />
+<meta property="og:type" content="website" />
+<title>OneProfile — Your life. One profile.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F3D3E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='16' fill='%23C98A3B'%3E1%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F3D3E;
+    --ink-dark:#0A2B2C;
+    --brass:#C98A3B;
+    --brass-dark:#9C6825;
+    --paper:#F6F2E9;
+    --paper-alt:#EFE8D8;
+    --charcoal:#20201C;
+    --charcoal-soft:#5C594E;
+    --sage:#DCEAE4;
+    --line:#D9D2C0;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--charcoal);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+  }
+  .serif{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 32px;}
+  a{color:inherit;}
+
+  .skip{
+    position:absolute;left:-999px;top:8px;
+    background:var(--brass);color:#2A1904;padding:8px 14px;border-radius:999px;
+    font-weight:600;font-size:13px;z-index:100;text-decoration:none;
+  }
+  .skip:focus{left:16px;}
+
+  /* NAV */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(246,242,233,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  nav.wrap{display:flex;align-items:center;justify-content:space-between;height:76px;}
+  .logo{font-family:'Fraunces',serif;font-weight:600;font-size:22px;letter-spacing:-0.01em;color:var(--ink);text-decoration:none;}
+  .logo span{color:var(--brass);}
+  .navlinks{display:flex;gap:36px;font-size:14px;font-weight:500;color:var(--charcoal-soft);}
+  .navlinks a{text-decoration:none;}
+  .navlinks a:hover{color:var(--ink);}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 22px;border-radius:999px;font-weight:600;font-size:14.5px;
+    cursor:pointer;border:1px solid transparent;transition:transform .15s ease, background .15s ease;
+    text-decoration:none;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .btn-primary{background:var(--brass);color:#2A1904;}
+  .btn-primary:hover{background:var(--brass-dark);}
+  .btn-ghost{border-color:var(--ink);color:var(--ink);background:transparent;}
+  .btn-ghost:hover{background:var(--sage);}
+  .btn-sm{padding:9px 16px;font-size:13px;}
+
+  /* HERO */
+  .hero{padding:88px 0 64px;}
+  .hero-grid{display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:center;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.09em;
+    color:var(--brass-dark);text-transform:uppercase;margin-bottom:18px;font-weight:500;
+  }
+  h1{
+    font-family:'Fraunces',serif;font-weight:500;font-size:56px;line-height:1.04;
+    letter-spacing:-0.015em;margin:0 0 22px;color:var(--ink-dark);
+  }
+  .hero p.lede{font-size:18px;color:var(--charcoal-soft);max-width:460px;margin:0 0 34px;}
+  .hero-ctas{display:flex;gap:14px;margin-bottom:28px;flex-wrap:wrap;}
+  .hero-note{font-size:13px;color:var(--charcoal-soft);display:flex;align-items:center;gap:8px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--brass);display:inline-block;}
+
+  /* HERO VISUAL: converging chips */
+  .visual{position:relative;height:420px;}
+  .chip{
+    position:absolute;background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--charcoal-soft);
+    box-shadow:0 6px 16px rgba(15,61,62,0.06);
+    opacity:0;transform:translateY(14px) scale(.94);
+    animation:settle .8s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  .chip b{display:block;color:var(--ink-dark);font-family:'Inter',sans-serif;font-weight:600;font-size:13px;margin-bottom:2px;}
+  @keyframes settle{to{opacity:1;transform:translateY(0) scale(1);}}
+  .chip.c1{top:10px;left:0;animation-delay:.05s;}
+  .chip.c2{top:0;right:30px;animation-delay:.15s;}
+  .chip.c3{top:110px;left:40px;animation-delay:.25s;}
+  .chip.c4{top:100px;right:0;animation-delay:.35s;}
+  .chip.c5{top:210px;left:6px;animation-delay:.45s;}
+
+  .profile-card{
+    position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
+    width:300px;background:var(--ink);color:var(--sage);border-radius:16px;padding:22px 24px;
+    box-shadow:0 20px 40px rgba(10,43,44,0.28);
+    opacity:0;animation:rise .9s .55s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  @keyframes rise{from{opacity:0;transform:translateX(-50%) translateY(18px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+  .profile-card .pc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .profile-card .pc-name{font-family:'Fraunces',serif;font-size:17px;color:#fff;}
+  .profile-card .pc-badge{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;background:var(--brass);color:#2A1904;
+    padding:3px 9px;border-radius:999px;font-weight:600;letter-spacing:.03em;
+  }
+  .profile-card .pc-row{display:flex;justify-content:space-between;font-size:12.5px;padding:7px 0;border-top:1px solid rgba(220,234,228,0.14);}
+  .profile-card .pc-row span:first-child{color:rgba(220,234,228,0.6);}
+
+  /* SECTION generic */
+  section{padding:88px 0;}
+  .section-head{max-width:620px;margin:0 auto 52px;text-align:center;}
+  .section-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.09em;color:var(--brass-dark);text-transform:uppercase;margin-bottom:14px;font-weight:500;}
+  h2{font-family:'Fraunces',serif;font-weight:500;font-size:34px;letter-spacing:-0.01em;margin:0 0 14px;color:var(--ink-dark);}
+  .section-head p{color:var(--charcoal-soft);font-size:16px;}
+
+  /* PROBLEM */
+  .problem{background:var(--paper-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+  .trail{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding-bottom:8px;}
+  .trail-item{
+    flex:1 0 200px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-right:16px;
+    position:relative;
+  }
+  .trail-item:last-child{margin-right:0;}
+  .trail-item .k{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--charcoal-soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+  .trail-item .v{font-size:15px;font-weight:600;color:var(--ink-dark);margin-bottom:14px;}
+  .trail-item .fields{font-size:12.5px;color:var(--charcoal-soft);line-height:1.9;}
+
+  /* HOW IT WORKS */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  .step{padding:30px 26px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);}
+  .step .num{font-family:'Fraunces',serif;font-size:34px;color:var(--brass);margin-bottom:14px;}
+  .step h3{font-family:'Fraunces',serif;font-weight:500;font-size:20px;margin:0 0 10px;color:var(--ink-dark);}
+  .step p{font-size:14.5px;color:var(--charcoal-soft);margin:0;}
+
+  /* TRUST */
+  .trust{background:var(--ink);color:var(--sage);}
+  .trust .section-head p{color:rgba(220,234,228,0.72);}
+  .trust .section-eyebrow{color:var(--brass);}
+  .trust h2{color:#fff;}
+  .trust-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+  .trust-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px;}
+  .trust-list li{display:flex;gap:14px;font-size:15px;color:rgba(220,234,228,0.9);}
+  .check{
+    flex:none;width:22px;height:22px;border-radius:50%;background:var(--brass);
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .check svg{width:12px;height:12px;}
+
+  .consent-card{
+    background:rgba(220,234,228,0.06);border:1px solid rgba(220,234,228,0.18);border-radius:16px;padding:24px;
+  }
+  .consent-card .cc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .consent-card .cc-title{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.05em;color:rgba(220,234,228,0.6);text-transform:uppercase;}
+  .cc-row{display:flex;justify-content:space-between;padding:11px 0;border-top:1px solid rgba(220,234,228,0.12);font-size:13.5px;gap:12px;}
+  .cc-row span:first-child{color:rgba(220,234,228,0.55);}
+  .cc-scope{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:rgba(201,138,59,0.18);color:var(--brass);padding:3px 10px;border-radius:999px;}
+  .revoke-btn{
+    margin-top:18px;width:100%;padding:11px;border-radius:10px;border:1px solid rgba(220,234,228,0.3);
+    background:transparent;color:var(--sage);font-family:'Inter',sans-serif;font-size:13.5px;font-weight:600;cursor:pointer;
+    transition:background .15s ease, opacity .2s ease;
+  }
+  .revoke-btn:hover{background:rgba(220,234,228,0.08);}
+  .consent-card.revoked .cc-row,.consent-card.revoked .cc-scope{opacity:.35;}
+  .revoked-tag{display:none;margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:#E8B08A;text-align:center;}
+  .consent-card.revoked .revoked-tag{display:block;}
+  .consent-card.revoked .revoke-btn{display:none;}
+
+  /* MODULES */
+  .module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .module{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;}
+  .module .icon{width:38px;height:38px;border-radius:10px;background:var(--sage);display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+  .module .icon svg{width:19px;height:19px;stroke:var(--ink);}
+  .module h3{font-size:15.5px;font-weight:600;margin:0 0 6px;color:var(--ink-dark);}
+  .module p{font-size:13.5px;color:var(--charcoal-soft);margin:0;}
+
+  /* PARTNER STRIP */
+  .strip{background:var(--paper-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:40px 0;}
+  .strip .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;}
+  .strip p{margin:0;font-size:14px;color:var(--charcoal-soft);}
+  .strip .tags{display:flex;gap:10px;flex-wrap:wrap;}
+  .strip .tag{font-family:'IBM Plex Mono',monospace;font-size:12px;background:#fff;border:1px solid var(--line);padding:8px 14px;border-radius:999px;color:var(--charcoal-soft);}
+
+  /* FOOTER CTA */
+  .final-cta{text-align:center;}
+  .final-cta h2{font-size:38px;}
+  .signup{display:flex;justify-content:center;gap:12px;margin:32px 0 18px;flex-wrap:wrap;}
+  .signup input{
+    width:300px;max-width:70vw;padding:13px 16px;border-radius:999px;border:1px solid var(--line);
+    font-family:'Inter',sans-serif;font-size:14.5px;background:#fff;color:var(--charcoal);
+  }
+  .signup input:focus{outline:2px solid var(--brass-dark);outline-offset:1px;}
+  .signup input.error{border-color:#B42318;outline-color:#B42318;}
+  .fine{font-size:12.5px;color:var(--charcoal-soft);}
+  .form-error{display:none;color:#B42318;font-size:13px;margin:-8px 0 12px;}
+  .form-error.show{display:block;}
+  .thanks{
+    display:none;max-width:480px;margin:32px auto 18px;padding:18px 22px;
+    background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--ink-dark);
+  }
+  .thanks.show{display:block;}
+  .signup.is-done{display:none;}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+  footer .flinks{display:flex;gap:26px;font-size:13px;color:var(--charcoal-soft);}
+  footer .flinks a{text-decoration:none;}
+  footer .fnote{font-size:12px;color:var(--charcoal-soft);}
+
+  .reveal{opacity:1;}
+
+  @media (max-width:880px){
+    .hero-grid,.trust-grid{grid-template-columns:1fr;}
+    .steps,.module-grid{grid-template-columns:1fr;}
+    h1{font-size:38px;}
+    .visual{height:340px;margin-top:20px;}
+    .navlinks{display:none;}
+    nav.wrap{height:64px;}
+    .wrap{padding:0 20px;}
+    .hero{padding:56px 0 40px;}
+    section{padding:64px 0;}
+    .cc-row{flex-direction:column;gap:4px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    .chip,.profile-card{animation:none;opacity:1;}
+    .chip{transform:none;}
+    .profile-card{transform:translateX(-50%);}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#start">Skip to get started</a>
+
+<header>
+  <nav class="wrap" aria-label="Primary">
+    <a href="#top" class="logo" id="top">One<span>Profile</span></a>
+    <div class="navlinks">
+      <a href="#how">How it works</a>
+      <a href="#trust">Consent &amp; trust</a>
+      <a href="#modules">What's inside</a>
+    </div>
+    <a href="#start" class="btn btn-primary btn-sm">Start your profile</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">South Africa · Consumer-owned identity</div>
+      <h1>Stop retyping<br>your life.</h1>
+      <p class="lede">Build one verified profile — ID, address, employment, banking, documents — and apply to any bank, insurer or telco in under 5 minutes. You decide what's shared, and with whom.</p>
+      <div class="hero-ctas">
+        <a href="#start" class="btn btn-primary">Start your profile — free</a>
+        <a href="#trust" class="btn btn-ghost">See how consent works</a>
+      </div>
+      <div class="hero-note"><span class="dot"></span>Free for consumers. POPIA-aligned by design.</div>
+    </div>
+    <div class="visual" aria-hidden="true">
+      <div class="chip c1"><b>ID number</b>82XXXXXXXXX 08 4</div>
+      <div class="chip c2"><b>Employer</b>Verified · 2 yrs</div>
+      <div class="chip c3"><b>Address</b>Proof of residence</div>
+      <div class="chip c4"><b>Bank account</b>FNB · Cheque</div>
+      <div class="chip c5"><b>Payslip</b>Uploaded · vault</div>
+      <div class="profile-card">
+        <div class="pc-top">
+          <div class="pc-name">Your profile</div>
+          <div class="pc-badge">92% complete</div>
+        </div>
+        <div class="pc-row"><span>Personal &amp; ID</span><span>Verified</span></div>
+        <div class="pc-row"><span>Employment</span><span>Verified</span></div>
+        <div class="pc-row"><span>Banking</span><span>Verified</span></div>
+        <div class="pc-row"><span>Documents</span><span>4 in vault</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="problem">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-eyebrow">The problem</div>
+      <h2>The same 30–50 fields, forever</h2>
+      <p>Every application asks for the same thing you already gave someone else last month.</p>
+    </div>
+    <div class="trail reveal">
+      <div class="trail-item">
+        <div class="k">Bank account</div>
+        <div class="v">FNB, Capitec, TymeBank…</div>
+        <div class="fields">ID number<br>Proof of address<br>Employer letter<br>3 months' payslips</div>
+      </div>
+      <div class="trail-item">
+        <div class="k">Insurance</div>
+        <div class="v">Life, motor, home cover</div>
+        <div class="fields">ID number — again<br>Address — again<br>Banking details — again<br>Beneficiary details</div>
+      </div>
+      <div class="trail-item">
+        <div class="k">SIM &amp; contract</div>
+        <div class="v">Vodacom, MTN, Telkom</div>
+        <div class="fields">ID copy — again<br>Proof of address — again<br>Credit check consent</div>
+      </div>
+      <div class="trail-item">
+        <div class="k">Rental application</div>
+        <div class="v">New lease, deposit</div>
+        <div class="fields">ID copy — again<br>Payslips — again<br>Employer reference</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-eyebrow">How it works</div>
+      <h2>Build it once. Reuse it everywhere.</h2>
+      <p>Three steps replace every form you'll fill in this year.</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="num">01</div>
+        <h3>Build your profile</h3>
+        <p>Personal, address, employment, banking, income, education, medical, business, emergency and family — guided, section by section. Upload documents once and OCR proposes the values for you.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h3>Consent, every time</h3>
+        <p>Pick an application and see exactly what's missing before you apply. Nothing is shared until you approve a specific, scoped disclosure.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h3>Apply anywhere</h3>
+        <p>Submit directly to the partner, sign the pack, or share a revocable link. Under 5 minutes, versus the usual 45.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="trust" id="trust">
+  <div class="wrap trust-grid">
+    <div class="reveal">
+      <div class="section-eyebrow">Consent &amp; trust</div>
+      <h2>See exactly what you've shared. Revoke it anytime.</h2>
+      <ul class="trust-list">
+        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#2A1904" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Every disclosure is scoped — once, 24 hours, or permanent — and you choose the scope.</li>
+        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#2A1904" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>A timestamped record of exactly which fields and documents were disclosed, and to whom.</li>
+        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#2A1904" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>One tap revokes access — instantly blocking any share or submission that depended on it.</li>
+        <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#2A1904" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></span>Documents encrypted at rest. Built around POPIA's consent and audit requirements from day one.</li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <div class="consent-card" id="consentCard">
+        <div class="cc-top">
+          <div class="cc-title">Active consent</div>
+          <div class="cc-scope">Scope: 24 hours</div>
+        </div>
+        <div class="cc-row"><span>Shared with</span><span>FNB — home loan application</span></div>
+        <div class="cc-row"><span>Fields disclosed</span><span>Personal, address, income</span></div>
+        <div class="cc-row"><span>Documents</span><span>Payslip, proof of address</span></div>
+        <div class="cc-row"><span>Granted</span><span>Today, 09:41</span></div>
+        <button type="button" class="revoke-btn" id="revokeBtn">Revoke access</button>
+        <div class="revoked-tag">Access revoked — FNB can no longer view this disclosure.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="modules">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="section-eyebrow">What's inside</div>
+      <h2>One profile. Every part of your life.</h2>
+    </div>
+    <div class="module-grid reveal">
+      <div class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+        <h3>Profile builder</h3>
+        <p>Eleven guided sections, with multiple entries where life needs them — more than one address, more than one bank account.</p>
+      </div>
+      <div class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 3l7 3v6c0 5-3.4 7.8-7 9-3.6-1.2-7-4-7-9V6z"/></svg></div>
+        <h3>Document vault</h3>
+        <p>Encrypted storage with OCR that reads your documents and proposes the profile values — you just confirm.</p>
+      </div>
+      <div class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 12l5 5L20 6"/></svg></div>
+        <h3>Application autofill</h3>
+        <p>Pick a partner template and 90%+ of the form fills itself, checked against what's still missing.</p>
+      </div>
+      <div class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 7V4h4M20 7V4h-4M4 17v3h4M20 17v3h-4"/></svg></div>
+        <h3>Form scan</h3>
+        <p>Upload any PDF form — even one not on our template list — and let it auto-fill from your profile.</p>
+      </div>
+      <div class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M4 20c0-3 2.5-5 5-5s5 2 5 5M15 20c0-2.2 1.6-4 3.5-4S21 17.8 21 20"/></svg></div>
+        <h3>Family &amp; emergency</h3>
+        <p>Dependants, and a no-login emergency medical card any first responder can scan.</p>
+      </div>
+      <div class="module">
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a2 2 0 012-2h4a2 2 0 012 2v2"/></svg></div>
+        <h3>Business profile</h3>
+        <p>Company registration, VAT and B-BBEE details, with their own document vault for SMME owners.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <div class="wrap">
+    <p>Available wherever you're already applying:</p>
+    <div class="tags">
+      <span class="tag">Banking</span>
+      <span class="tag">Insurance</span>
+      <span class="tag">Telco / SIM</span>
+      <span class="tag">Rental</span>
+      <span class="tag">Employment</span>
+    </div>
+  </div>
+</div>
+
+<section class="final-cta" id="start">
+  <div class="wrap reveal">
+    <div class="section-eyebrow">Get started</div>
+    <h2>Build your profile once.<br>Use it everywhere.</h2>
+    <form class="signup" id="signupForm" novalidate>
+      <input type="email" id="email" name="email" placeholder="name@example.com" aria-label="Email address" autocomplete="email" required />
+      <button type="submit" class="btn btn-primary" id="signupBtn">Start free</button>
+    </form>
+    <p class="form-error" id="formError" role="alert">Enter a valid email so we can send your profile invite.</p>
+    <div class="thanks" id="thanks" role="status">You're on the list. We'll send a profile invite to <strong id="thanksEmail"></strong>.</div>
+    <p class="fine">No cost to consumers. Your data, your consent, always revocable.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a href="#top" class="logo" style="font-size:17px;">One<span>Profile</span></a>
+    <div class="flinks">
+      <a href="#how">How it works</a>
+      <a href="#trust">Consent &amp; trust</a>
+      <a href="#modules">What's inside</a>
+    </div>
+    <div class="fnote">Built for the South African market · POPIA-aligned</div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var consentCard = document.getElementById('consentCard');
+    var revokeBtn = document.getElementById('revokeBtn');
+    if (revokeBtn && consentCard) {
+      revokeBtn.addEventListener('click', function () {
+        consentCard.classList.add('revoked');
+      });
+    }
+
+    var form = document.getElementById('signupForm');
+    var emailInput = document.getElementById('email');
+    var signupBtn = document.getElementById('signupBtn');
+    var formError = document.getElementById('formError');
+    var thanks = document.getElementById('thanks');
+    var thanksEmail = document.getElementById('thanksEmail');
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    function showError(message) {
+      formError.textContent = message;
+      formError.classList.add('show');
+      emailInput.classList.add('error');
+      emailInput.setAttribute('aria-invalid', 'true');
+    }
+
+    if (form && emailInput) {
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var email = (emailInput.value || '').trim();
+        if (!isValidEmail(email)) {
+          showError('Enter a valid email so we can send your profile invite.');
+          emailInput.focus();
+          return;
+        }
+        emailInput.classList.remove('error');
+        emailInput.removeAttribute('aria-invalid');
+        formError.classList.remove('show');
+        if (signupBtn) {
+          signupBtn.disabled = true;
+          signupBtn.textContent = 'Sending…';
+        }
+        try {
+          var response = await fetch('/api/waitlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email })
+          });
+          var data = {};
+          try { data = await response.json(); } catch (err) {}
+          if (!response.ok) {
+            showError(data.error || 'Could not send the invite. Try again in a moment.');
+            return;
+          }
+          try {
+            var existing = JSON.parse(localStorage.getItem('oneprofile-waitlist') || '[]');
+            if (existing.indexOf(email) === -1) existing.push(email);
+            localStorage.setItem('oneprofile-waitlist', JSON.stringify(existing));
+          } catch (err) {}
+          form.classList.add('is-done');
+          thanksEmail.textContent = email;
+          thanks.classList.add('show');
+        } catch (err) {
+          showError('Could not reach the email service. Run the OneProfile server and try again.');
+        } finally {
+          if (signupBtn && !form.classList.contains('is-done')) {
+            signupBtn.disabled = false;
+            signupBtn.textContent = 'Start free';
+          }
+        }
+      });
+
+      emailInput.addEventListener('input', function () {
+        emailInput.classList.remove('error');
+        formError.classList.remove('show');
+        formError.textContent = 'Enter a valid email so we can send your profile invite.';
+      });
+    }
+  })();
+</script>
+</body>
+</html>
