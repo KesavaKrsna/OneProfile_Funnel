@@ -68,6 +68,7 @@
     text-decoration:none;
   }
   .btn:active{transform:scale(0.97);}
+  .btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
   .btn-primary{background:var(--brass);color:#2A1904;}
   .btn-primary:hover{background:var(--brass-dark);}
   .btn-ghost{border-color:var(--ink);color:var(--ink);background:transparent;}
@@ -441,7 +442,7 @@
     <h2>Build your profile once.<br>Use it everywhere.</h2>
     <form class="signup" id="signupForm" novalidate>
       <input type="email" id="email" name="email" placeholder="name@example.com" aria-label="Email address" autocomplete="email" required />
-      <button type="submit" class="btn btn-primary">Start free</button>
+      <button type="submit" class="btn btn-primary" id="signupBtn">Start free</button>
     </form>
     <p class="form-error" id="formError" role="alert">Enter a valid email so we can send your profile invite.</p>
     <div class="thanks" id="thanks" role="status">You're on the list. We'll send a profile invite to <strong id="thanksEmail"></strong>.</div>
@@ -473,6 +474,7 @@
 
     var form = document.getElementById('signupForm');
     var emailInput = document.getElementById('email');
+    var signupBtn = document.getElementById('signupBtn');
     var formError = document.getElementById('formError');
     var thanks = document.getElementById('thanks');
     var thanksEmail = document.getElementById('thanksEmail');
@@ -481,33 +483,63 @@
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
     }
 
+    function showError(message) {
+      formError.textContent = message;
+      formError.classList.add('show');
+      emailInput.classList.add('error');
+      emailInput.setAttribute('aria-invalid', 'true');
+    }
+
     if (form && emailInput) {
-      form.addEventListener('submit', function (event) {
+      form.addEventListener('submit', async function (event) {
         event.preventDefault();
         var email = (emailInput.value || '').trim();
         if (!isValidEmail(email)) {
-          emailInput.classList.add('error');
-          emailInput.setAttribute('aria-invalid', 'true');
-          formError.classList.add('show');
+          showError('Enter a valid email so we can send your profile invite.');
           emailInput.focus();
           return;
         }
         emailInput.classList.remove('error');
         emailInput.removeAttribute('aria-invalid');
         formError.classList.remove('show');
+        if (signupBtn) {
+          signupBtn.disabled = true;
+          signupBtn.textContent = 'Sending…';
+        }
         try {
-          var existing = JSON.parse(localStorage.getItem('oneprofile-waitlist') || '[]');
-          if (existing.indexOf(email) === -1) existing.push(email);
-          localStorage.setItem('oneprofile-waitlist', JSON.stringify(existing));
-        } catch (err) {}
-        form.classList.add('is-done');
-        thanksEmail.textContent = email;
-        thanks.classList.add('show');
+          var response = await fetch('/api/waitlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email })
+          });
+          var data = {};
+          try { data = await response.json(); } catch (err) {}
+          if (!response.ok) {
+            showError(data.error || 'Could not send the invite. Try again in a moment.');
+            return;
+          }
+          try {
+            var existing = JSON.parse(localStorage.getItem('oneprofile-waitlist') || '[]');
+            if (existing.indexOf(email) === -1) existing.push(email);
+            localStorage.setItem('oneprofile-waitlist', JSON.stringify(existing));
+          } catch (err) {}
+          form.classList.add('is-done');
+          thanksEmail.textContent = email;
+          thanks.classList.add('show');
+        } catch (err) {
+          showError('Could not reach the email service. Run the OneProfile server and try again.');
+        } finally {
+          if (signupBtn && !form.classList.contains('is-done')) {
+            signupBtn.disabled = false;
+            signupBtn.textContent = 'Start free';
+          }
+        }
       });
 
       emailInput.addEventListener('input', function () {
         emailInput.classList.remove('error');
         formError.classList.remove('show');
+        formError.textContent = 'Enter a valid email so we can send your profile invite.';
       });
     }
   })();
